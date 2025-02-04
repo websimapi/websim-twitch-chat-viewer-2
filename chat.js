@@ -15,6 +15,7 @@
   const autoAddUserToggle = document.getElementById('auto-add-user-toggle');
   const ttsUsersList = document.getElementById('tts-users');
   const customCommandsBtn = document.getElementById('custom-commands-btn');
+  const aiChatSettingsBtn = document.getElementById('ai-chat-settings-btn');
 
   // Store the TMI client globally
   let client = null;
@@ -83,8 +84,6 @@
   const aiChatManualTriggerBtn = document.getElementById('ai-chat-manual-trigger');
   const addAIChatBtn = document.getElementById('add-ai-chat-btn');
   const closeAIChatSettingsBtn = document.getElementById('close-ai-chat-settings');
-
-  // NEW: AI Chat auto-run and agent management UI elements will be handled in the modal.
 
   // NEW AI Chat Configurations: Allow multiple AI chats.
   let aiChatConfigs = []; // Array of { id, name, context, voice }
