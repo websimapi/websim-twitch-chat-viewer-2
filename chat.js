@@ -14,8 +14,6 @@
   const ttsFilterToggleButton = document.getElementById('tts-filter-toggle');
   const autoAddUserToggle = document.getElementById('auto-add-user-toggle');
   const ttsUsersList = document.getElementById('tts-users');
-
-  // NEW: Define customCommandsBtn to fix "customCommandsBtn is not defined" error
   const customCommandsBtn = document.getElementById('custom-commands-btn');
 
   // Store the TMI client globally
@@ -74,7 +72,145 @@
   // AI Chat settings
   let aiChatEnabled = localStorage.getItem('aiChatEnabled') === 'false' ? false : true;
   let aiChatInterval = parseInt(localStorage.getItem('aiChatInterval')) || 180; // in seconds, default 180 sec (3 mins)
-  let aiChatVoice = localStorage.getItem('aiChatVoice') || '';
+
+  // NEW AI Chat Configurations: Allow multiple AI chats.
+  let aiChatConfigs = []; // Array of { id, name, context, voice }
+  const AI_CHAT_CONFIGS_KEY = 'aiChatConfigs';
+
+  function loadAIChatConfigs() {
+    const stored = localStorage.getItem(AI_CHAT_CONFIGS_KEY);
+    if (stored) {
+      try {
+        aiChatConfigs = JSON.parse(stored);
+      } catch (e) {
+        console.error('Error parsing aiChatConfigs from localStorage', e);
+        aiChatConfigs = [];
+      }
+    }
+    // If none exist, add a default config.
+    if (!aiChatConfigs.length) {
+      const voices = window.speechSynthesis.getVoices();
+      const defaultVoice = voices.length ? voices[0].name : '';
+      aiChatConfigs = [{
+        id: Date.now(),
+        name: 'Default AI',
+        context: '',
+        voice: defaultVoice
+      }];
+      saveAIChatConfigs();
+    }
+  }
+
+  function saveAIChatConfigs() {
+    localStorage.setItem(AI_CHAT_CONFIGS_KEY, JSON.stringify(aiChatConfigs));
+    populateManualAISelector();
+    populateAIChatConfigsUI();
+  }
+
+  function populateAIChatConfigsUI() {
+    const listDiv = document.getElementById('ai-chat-configs-list');
+    if (!listDiv) return;
+    listDiv.innerHTML = '';
+    if (!aiChatConfigs.length) {
+      listDiv.innerHTML = '<p style="font-size:1em; color:#666;">No AI agents defined.</p>';
+      return;
+    }
+    // For each AI config, create UI inputs for name, context, and TTS voice.
+    aiChatConfigs.forEach((ai, index) => {
+      const container = document.createElement('div');
+      container.style.display = 'flex';
+      container.style.flexDirection = 'column';
+      container.style.border = '1px solid #ccc';
+      container.style.borderRadius = '4px';
+      container.style.padding = '8px';
+      container.style.marginBottom = '8px';
+      
+      const headerDiv = document.createElement('div');
+      headerDiv.style.display = 'flex';
+      headerDiv.style.justifyContent = 'space-between';
+      headerDiv.style.alignItems = 'center';
+      const title = document.createElement('strong');
+      title.textContent = ai.name || 'Unnamed AI';
+      headerDiv.appendChild(title);
+      const removeBtn = document.createElement('button');
+      removeBtn.textContent = 'Remove';
+      removeBtn.style.background = '#dc3545';
+      removeBtn.style.color = '#fff';
+      removeBtn.style.border = 'none';
+      removeBtn.style.borderRadius = '4px';
+      removeBtn.style.cursor = 'pointer';
+      removeBtn.addEventListener('click', () => {
+        aiChatConfigs.splice(index, 1);
+        saveAIChatConfigs();
+      });
+      headerDiv.appendChild(removeBtn);
+      container.appendChild(headerDiv);
+      
+      const nameLabel = document.createElement('label');
+      nameLabel.textContent = 'Agent Name:';
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.value = ai.name;
+      nameInput.addEventListener('input', (e) => {
+        ai.name = e.target.value;
+        saveAIChatConfigs();
+      });
+      nameLabel.appendChild(nameInput);
+      container.appendChild(nameLabel);
+
+      const contextLabel = document.createElement('label');
+      contextLabel.textContent = 'Context (instructions for the AI):';
+      const contextTextarea = document.createElement('textarea');
+      contextTextarea.style.width = '100%';
+      contextTextarea.style.minHeight = '50px';
+      contextTextarea.value = ai.context;
+      contextTextarea.addEventListener('input', (e) => {
+        ai.context = e.target.value;
+        saveAIChatConfigs();
+      });
+      contextLabel.appendChild(contextTextarea);
+      container.appendChild(contextLabel);
+
+      const voiceLabel = document.createElement('label');
+      voiceLabel.textContent = 'TTS Voice:';
+      const voiceSelect = document.createElement('select');
+      voiceSelect.addEventListener('change', (e) => {
+        ai.voice = e.target.value;
+        saveAIChatConfigs();
+      });
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) {
+        const option = document.createElement('option');
+        option.textContent = 'Loading voices...';
+        voiceSelect.appendChild(option);
+      } else {
+        voices.forEach(voice => {
+          const option = document.createElement('option');
+          option.value = voice.name;
+          option.textContent = `${voice.name} (${voice.lang})`;
+          if (voice.name === ai.voice) {
+            option.selected = true;
+          }
+          voiceSelect.appendChild(option);
+        });
+      }
+      voiceLabel.appendChild(voiceSelect);
+      container.appendChild(voiceLabel);
+      listDiv.appendChild(container);
+    });
+  }
+
+  function populateManualAISelector() {
+    const selector = document.getElementById('ai-chat-manual-selector');
+    if (!selector) return;
+    selector.innerHTML = '';
+    aiChatConfigs.forEach(ai => {
+      const option = document.createElement('option');
+      option.value = ai.id;
+      option.textContent = ai.name;
+      selector.appendChild(option);
+    });
+  }
 
   // TTS State with localStorage support
   const ttsState = {
@@ -219,12 +355,8 @@
       return;
     }
     aiChatVoiceSelect.innerHTML = voices.map(voice =>
-      `<option value="${voice.name}" ${voice.name === aiChatVoice ? 'selected' : ''}>${voice.name} (${voice.lang})</option>`
+      `<option value="${voice.name}">${voice.name} (${voice.lang})</option>`
     ).join('');
-    if (!aiChatVoice && voices.length) {
-      aiChatVoice = voices[0].name;
-      localStorage.setItem('aiChatVoice', aiChatVoice);
-    }
   }
 
   // Load TTS state from localStorage and update UI
@@ -252,6 +384,9 @@
 
   tts.onvoiceschanged = () => {
     populateVoiceList();
+    loadAIChatConfigs();
+    populateAIChatConfigsUI();
+    populateManualAISelector();
     loadTTSState();
   };
 
@@ -446,38 +581,6 @@
       updateQueueDisplay();
     });
     processTTSQueue();
-  }
-
-  function processTTSQueue() {
-    if (!ttsState.enabled || ttsState.speaking || ttsState.queue.length === 0) {
-      updateQueueDisplay();
-      return;
-    }
-    ttsState.speaking = true;
-    const utterance = ttsState.queue.shift();
-    ttsState.currentUtterance = utterance;
-    updateQueueDisplay();
-    
-    utterance.onstart = () => {
-      updateQueueDisplay();
-    };
-
-    utterance.onend = () => {
-      ttsState.speaking = false;
-      processTTSQueue();
-    };
-
-    utterance.onerror = () => {
-      console.error('TTS Error during playback');
-      resetTTS();
-    };
-
-    try {
-      tts.speak(utterance);
-    } catch (error) {
-      console.error('TTS Speak Error:', error);
-      resetTTS();
-    }
   }
 
   function queueCustomTTSMessage(text, voiceName, username) {
@@ -778,8 +881,9 @@
   const aiChatSettingsModal = document.getElementById('ai-chat-settings-modal');
   const aiChatEnabledCheckbox = document.getElementById('ai-chat-enabled');
   const aiChatIntervalInput = document.getElementById('ai-chat-interval');
-  const aiChatVoiceSelect = document.getElementById('ai-chat-voice-select');
+  const aiChatManualSelector = document.getElementById('ai-chat-manual-selector');
   const aiChatManualTriggerBtn = document.getElementById('ai-chat-manual-trigger');
+  const addAIChatBtn = document.getElementById('add-ai-chat-btn');
   const closeAIChatSettingsBtn = document.getElementById('close-ai-chat-settings');
 
   aiChatEnabledCheckbox.checked = aiChatEnabled;
@@ -787,6 +891,9 @@
 
   aiChatSettingsBtn.addEventListener('click', () => {
     aiChatSettingsModal.style.display = 'block';
+    loadAIChatConfigs();
+    populateAIChatConfigsUI();
+    populateManualAISelector();
   });
 
   closeAIChatSettingsBtn.addEventListener('click', () => {
@@ -803,25 +910,46 @@
     aiChatEnabled = aiChatEnabledCheckbox.checked;
     localStorage.setItem('aiChatEnabled', aiChatEnabled);
   });
+
   aiChatIntervalInput.addEventListener('change', () => {
     aiChatInterval = parseInt(aiChatIntervalInput.value) || 180;
     localStorage.setItem('aiChatInterval', aiChatInterval);
     clearInterval(aiChatTimer);
-    aiChatTimer = setInterval(processAIChat, aiChatInterval * 1000);
-  });
-  aiChatVoiceSelect.addEventListener('change', () => {
-    aiChatVoice = aiChatVoiceSelect.value;
-    localStorage.setItem('aiChatVoice', aiChatVoice);
+    aiChatTimer = setInterval(() => processAIChat(), aiChatInterval * 1000);
   });
 
   aiChatManualTriggerBtn.addEventListener('click', () => {
-    processAIChat();
+    const selectedId = parseInt(aiChatManualSelector.value);
+    processAIChat(selectedId);
   });
 
-  async function processAIChat() {
+  addAIChatBtn.addEventListener('click', () => {
+    const voices = window.speechSynthesis.getVoices();
+    const defaultVoice = voices.length ? voices[0].name : '';
+    const newAI = {
+      id: Date.now(),
+      name: 'New AI Agent',
+      context: '',
+      voice: defaultVoice
+    };
+    aiChatConfigs.push(newAI);
+    saveAIChatConfigs();
+  });
+
+  async function processAIChat(manualSelectedId) {
     if (!aiChatEnabled) return;
     if (!aiChatHistory.trim()) return;
-    const context = aiChatHistory.slice(-1000);
+    const contextText = aiChatHistory.slice(-1000);
+
+    let aiAgent;
+    if (manualSelectedId) {
+      aiAgent = aiChatConfigs.find(ai => ai.id === manualSelectedId);
+    } else {
+      aiAgent = aiChatConfigs[Math.floor(Math.random() * aiChatConfigs.length)];
+    }
+    if (!aiAgent) return;
+
+    const promptText = `Agent Instructions: ${aiAgent.context || 'None'}\nRecent chat messages (max 1000 chars):\n${contextText}\nRespond with a JSON object in the format {"TTS":"<your response>"} to provide your commentary.`;
     try {
       const response = await fetch('/api/ai_completion', {
         method: 'POST',
@@ -830,12 +958,12 @@
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          prompt: `Please process the following recent chat messages (max 1000 characters):\n${context}\nRespond with a JSON object in the format {"TTS":"<your response>"}.`
+          prompt: promptText
         })
       });
       const data = await response.json();
       if (data && data.TTS) {
-        queueCustomTTSMessage(data.TTS, aiChatVoice, "AI");
+        queueCustomTTSMessage(data.TTS, aiAgent.voice, aiAgent.name);
       }
     } catch (error) {
       console.error('Error processing AI Chat:', error);
@@ -843,11 +971,44 @@
     aiChatHistory = "";
   }
 
-  let aiChatTimer = setInterval(processAIChat, aiChatInterval * 1000);
+  let aiChatTimer = setInterval(() => processAIChat(), aiChatInterval * 1000);
+
+  function processTTSQueue() {
+    if (!ttsState.enabled || ttsState.speaking || ttsState.queue.length === 0) {
+      updateQueueDisplay();
+      return;
+    }
+    ttsState.speaking = true;
+    const utterance = ttsState.queue.shift();
+    ttsState.currentUtterance = utterance;
+    updateQueueDisplay();
+    
+    utterance.onstart = () => { updateQueueDisplay(); };
+
+    utterance.onend = () => {
+      ttsState.speaking = false;
+      processTTSQueue();
+    };
+
+    utterance.onerror = () => {
+      console.error('TTS Error during playback');
+      resetTTS();
+    };
+
+    try {
+      tts.speak(utterance);
+    } catch (error) {
+      console.error('TTS Speak Error:', error);
+      resetTTS();
+    }
+  }
 
   window.reloadChatSettings = function() {
     loadTTSState();
     updateTTSUsersList();
+    loadAIChatConfigs();
+    populateAIChatConfigsUI();
+    populateManualAISelector();
   };
 
   window.removeTTSUser = removeTTSUser;

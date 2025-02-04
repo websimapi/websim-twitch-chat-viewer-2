@@ -40,6 +40,7 @@
         if (window.reloadChatSettings) {
           window.reloadChatSettings();
         }
+        // Refresh the gamble settings UI
         const gambleCooldownInput = document.getElementById('gamble-cooldown');
         if (gambleCooldownInput) {
           gambleCooldownInput.value = localStorage.getItem('gambleCooldown') || 0;
@@ -58,6 +59,7 @@
           }
           gambleTriggersInput.value = triggers.join(', ');
         }
+        // Refresh auto add user toggle
         const autoAddUserToggle = document.getElementById('auto-add-user-toggle');
         if (autoAddUserToggle) {
           let autoAddUserEnabled = localStorage.getItem('autoAddUserEnabled');

@@ -497,13 +497,20 @@
               Auto Run Interval (seconds):
               <input type="number" id="ai-chat-interval" min="5" value="180">
             </label>
-            <label>
-              AI Chat TTS Voice:
-              <select id="ai-chat-voice-select">
-                <!-- Will be populated with available voices -->
+            <div>
+              <h5>AI Chat Agent for Manual Trigger</h5>
+              <select id="ai-chat-manual-selector" style="width: 100%; margin-bottom: 10px;">
+                <!-- Options populated dynamically -->
               </select>
-            </label>
-            <button id="ai-chat-manual-trigger" class="control-btn add-btn">Manual Trigger AI Chat</button>
+              <button id="ai-chat-manual-trigger" class="control-btn add-btn">Manual Trigger AI Chat</button>
+            </div>
+            <div id="ai-chat-configs-section" style="margin-top: 15px;">
+              <h5>Manage AI Chat Agents</h5>
+              <div id="ai-chat-configs-list">
+                <!-- List of AI Chat Agent configs goes here -->
+              </div>
+              <button id="add-ai-chat-btn" class="control-btn add-btn" style="margin-top:10px;">Add New AI Agent</button>
+            </div>
           </div>
           <div style="text-align:right; margin-top:10px;">
             <button id="close-ai-chat-settings" class="control-btn clear-btn">Close</button>
