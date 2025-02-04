@@ -326,17 +326,11 @@
       background: rgba(0, 0, 0, 0.5);
       z-index: 1000;
     }
-    .modal-content {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-      min-width: 300px;
-      max-height: 80vh;
-      overflow-y: auto;
+    /* Enlarged AI Chat Settings Modal Content */
+    #ai-chat-settings-modal .modal-content {
+      min-width: 500px;
+      max-width: 700px;
+      padding: 30px;
     }
     .settings-form {
       display: flex;
@@ -492,6 +486,10 @@
             <label class="checkbox-label">
               Enable AI Chat:
               <input type="checkbox" id="ai-chat-enabled">
+            </label>
+            <label class="checkbox-label">
+              Auto Run Mode:
+              <input type="checkbox" id="ai-chat-auto-run-toggle">
             </label>
             <label>
               Auto Run Interval (seconds):

@@ -16,6 +16,17 @@
   const ttsUsersList = document.getElementById('tts-users');
   const customCommandsBtn = document.getElementById('custom-commands-btn');
 
+  // AI Chat settings DOM elements
+  const aiChatSettingsBtn = document.getElementById('ai-chat-settings-btn');
+  const aiChatSettingsModal = document.getElementById('ai-chat-settings-modal');
+  const aiChatEnabledCheckbox = document.getElementById('ai-chat-enabled');
+  const aiChatIntervalInput = document.getElementById('ai-chat-interval');
+  const aiChatManualSelector = document.getElementById('ai-chat-manual-selector');
+  const aiChatManualTriggerBtn = document.getElementById('ai-chat-manual-trigger');
+  const addAIChatBtn = document.getElementById('add-ai-chat-btn');
+  const closeAIChatSettingsBtn = document.getElementById('close-ai-chat-settings');
+  const aiChatAutoRunToggle = document.getElementById('ai-chat-auto-run-toggle');
+
   // Store the TMI client globally
   let client = null;
 
@@ -71,7 +82,10 @@
 
   // AI Chat settings
   let aiChatEnabled = localStorage.getItem('aiChatEnabled') === 'false' ? false : true;
-  let aiChatInterval = parseInt(localStorage.getItem('aiChatInterval')) || 180; // in seconds, default 180 sec (3 mins)
+  let aiChatInterval = parseInt(localStorage.getItem('aiChatInterval')) || 180; // in seconds, default 180
+
+  // New setting for AI Chat Auto-Run Mode
+  let aiChatAutoRunEnabled = localStorage.getItem('aiChatAutoRun') === 'false' ? false : true;
 
   // NEW AI Chat Configurations: Allow multiple AI chats.
   let aiChatConfigs = []; // Array of { id, name, context, voice }
@@ -877,18 +891,7 @@
     }
   });
 
-  const aiChatSettingsBtn = document.getElementById('ai-chat-settings-btn');
-  const aiChatSettingsModal = document.getElementById('ai-chat-settings-modal');
-  const aiChatEnabledCheckbox = document.getElementById('ai-chat-enabled');
-  const aiChatIntervalInput = document.getElementById('ai-chat-interval');
-  const aiChatManualSelector = document.getElementById('ai-chat-manual-selector');
-  const aiChatManualTriggerBtn = document.getElementById('ai-chat-manual-trigger');
-  const addAIChatBtn = document.getElementById('add-ai-chat-btn');
-  const closeAIChatSettingsBtn = document.getElementById('close-ai-chat-settings');
-
-  aiChatEnabledCheckbox.checked = aiChatEnabled;
-  aiChatIntervalInput.value = aiChatInterval;
-
+  // AI Chat Settings Modal event listeners
   aiChatSettingsBtn.addEventListener('click', () => {
     aiChatSettingsModal.style.display = 'block';
     loadAIChatConfigs();
@@ -909,13 +912,19 @@
   aiChatEnabledCheckbox.addEventListener('change', () => {
     aiChatEnabled = aiChatEnabledCheckbox.checked;
     localStorage.setItem('aiChatEnabled', aiChatEnabled);
+    updateAIChatTimer();
   });
 
   aiChatIntervalInput.addEventListener('change', () => {
     aiChatInterval = parseInt(aiChatIntervalInput.value) || 180;
     localStorage.setItem('aiChatInterval', aiChatInterval);
-    clearInterval(aiChatTimer);
-    aiChatTimer = setInterval(() => processAIChat(), aiChatInterval * 1000);
+    updateAIChatTimer();
+  });
+
+  aiChatAutoRunToggle.addEventListener('change', () => {
+    aiChatAutoRunEnabled = aiChatAutoRunToggle.checked;
+    localStorage.setItem('aiChatAutoRun', aiChatAutoRunEnabled);
+    updateAIChatTimer();
   });
 
   aiChatManualTriggerBtn.addEventListener('click', () => {
@@ -971,7 +980,15 @@
     aiChatHistory = "";
   }
 
-  let aiChatTimer = setInterval(() => processAIChat(), aiChatInterval * 1000);
+  // AI Chat Timer management
+  let aiChatTimer = null;
+  function updateAIChatTimer() {
+    if (aiChatTimer) clearInterval(aiChatTimer);
+    if (aiChatEnabled && aiChatAutoRunEnabled) {
+      aiChatTimer = setInterval(() => processAIChat(), aiChatInterval * 1000);
+    }
+  }
+  updateAIChatTimer();
 
   function processTTSQueue() {
     if (!ttsState.enabled || ttsState.speaking || ttsState.queue.length === 0) {
