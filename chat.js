@@ -1,4 +1,14 @@
 (function() {
+  // DOM element bindings for TTS controls and related UI elements
+  const ttsToggleButton = document.getElementById('tts-toggle');
+  const ttsClearQueueButton = document.getElementById('tts-clear-queue');
+  const ttsAddForm = document.getElementById('tts-add-form');
+  const ttsUsernameInput = document.getElementById('tts-username');
+  const ttsVoiceSelect = document.getElementById('tts-voice-select');
+  const ttsFilterToggleButton = document.getElementById('tts-filter-toggle');
+  const autoAddUserToggle = document.getElementById('auto-add-user-toggle');
+  const ttsUsersList = document.getElementById('tts-users');
+
   // Store the TMI client globally
   let client = null;
 
