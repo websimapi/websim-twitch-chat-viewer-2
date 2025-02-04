@@ -1,4 +1,10 @@
 (function() {
+  // NEW: Define missing DOM variables to fix "connectButton is not defined" error
+  const connectButton = document.getElementById('connect-btn');
+  const channelInput = document.getElementById('channel-input');
+  const statusDiv = document.getElementById('status');
+  const chatBox = document.getElementById('chat-box');
+
   // DOM element bindings for TTS controls and related UI elements
   const ttsToggleButton = document.getElementById('tts-toggle');
   const ttsClearQueueButton = document.getElementById('tts-clear-queue');
