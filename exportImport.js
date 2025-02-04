@@ -37,11 +37,9 @@
             localStorage.setItem(key, imported[key]);
           }
         }
-        // Immediately update the UI elements that depend on settings
         if (window.reloadChatSettings) {
           window.reloadChatSettings();
         }
-        // Update Gamble Settings Modal fields
         const gambleCooldownInput = document.getElementById('gamble-cooldown');
         if (gambleCooldownInput) {
           gambleCooldownInput.value = localStorage.getItem('gambleCooldown') || 0;
@@ -60,14 +58,12 @@
           }
           gambleTriggersInput.value = triggers.join(', ');
         }
-        // Update Auto Add User Toggle
         const autoAddUserToggle = document.getElementById('auto-add-user-toggle');
         if (autoAddUserToggle) {
           let autoAddUserEnabled = localStorage.getItem('autoAddUserEnabled');
           autoAddUserEnabled = autoAddUserEnabled === null ? true : autoAddUserEnabled === 'true';
           autoAddUserToggle.textContent = autoAddUserEnabled ? 'Auto Add User: On' : 'Auto Add User: Off';
         }
-        // Update Custom Commands UI if available
         if (window.loadCustomCommands) {
           window.loadCustomCommands();
         }
@@ -98,7 +94,6 @@
       modal.style.display = 'none';
     });
 
-    // Clicking outside modal-content closes modal
     window.addEventListener('click', (e) => {
       if (e.target === modal) {
         modal.style.display = 'none';

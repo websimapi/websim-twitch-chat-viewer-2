@@ -1,5 +1,5 @@
 (function() {
-  // NEW: Define missing DOM variables to fix "connectButton is not defined" error
+  // NEW: Define missing DOM variables to fix errors
   const connectButton = document.getElementById('connect-btn');
   const channelInput = document.getElementById('channel-input');
   const statusDiv = document.getElementById('status');
@@ -14,6 +14,9 @@
   const ttsFilterToggleButton = document.getElementById('tts-filter-toggle');
   const autoAddUserToggle = document.getElementById('auto-add-user-toggle');
   const ttsUsersList = document.getElementById('tts-users');
+
+  // NEW: Define customCommandsBtn to fix "customCommandsBtn is not defined" error
+  const customCommandsBtn = document.getElementById('custom-commands-btn');
 
   // Store the TMI client globally
   let client = null;
@@ -218,7 +221,6 @@
     aiChatVoiceSelect.innerHTML = voices.map(voice =>
       `<option value="${voice.name}" ${voice.name === aiChatVoice ? 'selected' : ''}>${voice.name} (${voice.lang})</option>`
     ).join('');
-    // If aiChatVoice is not set, set to first voice
     if (!aiChatVoice && voices.length) {
       aiChatVoice = voices[0].name;
       localStorage.setItem('aiChatVoice', aiChatVoice);
@@ -227,7 +229,6 @@
 
   // Load TTS state from localStorage and update UI
   function loadTTSState() {
-    // Update ttsState.users from localStorage so that imported settings refresh the users list correctly.
     ttsState.users = new Map(JSON.parse(localStorage.getItem('ttsUsers') || '[]'));
     ttsToggleButton.textContent = ttsState.enabled ? 'TTS Enabled' : 'TTS Disabled';
     ttsToggleButton.classList.toggle('off', !ttsState.enabled);
@@ -336,7 +337,6 @@
     ttsState.users.forEach((voiceName, username) => {
       const div = document.createElement('div');
       div.className = 'tts-user';
-      
       const voiceSelect = `
         <select onchange="updateUserVoice('${username}', this.value)">
           ${voices.map(voice => 
@@ -346,10 +346,8 @@
           ).join('')}
         </select>
       `;
-      
       const isMuted = mutedUsers.has(username);
       const muteButton = `<button onclick="toggleMuteUser('${username}')" class="control-btn ${isMuted ? 'toggle-btn off' : 'toggle-btn'}">${isMuted ? 'Unmute' : 'Mute'}</button>`;
-
       div.innerHTML = `
         <span>${username}</span>
         ${voiceSelect}
@@ -432,22 +430,18 @@
     const voice = voices.find(v => v.name === voiceName);
     chunks.forEach(([ttsText, displayText]) => {
       const utterance = new SpeechSynthesisUtterance(ttsText);
-      
       if (voice) {
         utterance.voice = voice;
       }
-
       utterance.rate = 1;
       utterance.pitch = 1;
       utterance.volume = 1;
       utterance.username = username;
       utterance.displayText = displayText;
-
       utterance.onerror = (event) => {
         console.error('TTS Error:', event);
         resetTTS();
       };
-
       ttsState.queue.push(utterance);
       updateQueueDisplay();
     });
@@ -528,7 +522,6 @@
 
   function connectToChat() {
     const channel = channelInput.value.toLowerCase().trim();
-    
     if (!channel) {
       alert('Please enter a channel name');
       return;
@@ -553,7 +546,6 @@
     });
     client.on('message', (channel, tags, message, self) => {
       const username = tags['display-name'] || 'Anonymous';
-      // Append message to AI Chat history and trim if over 1000 characters
       aiChatHistory += message + "\n";
       if (aiChatHistory.length > 1000) {
         aiChatHistory = aiChatHistory.slice(-1000);
@@ -782,7 +774,6 @@
     }
   });
 
-  // AI Chat Settings Modal events
   const aiChatSettingsBtn = document.getElementById('ai-chat-settings-btn');
   const aiChatSettingsModal = document.getElementById('ai-chat-settings-modal');
   const aiChatEnabledCheckbox = document.getElementById('ai-chat-enabled');
@@ -791,10 +782,8 @@
   const aiChatManualTriggerBtn = document.getElementById('ai-chat-manual-trigger');
   const closeAIChatSettingsBtn = document.getElementById('close-ai-chat-settings');
 
-  // Initialize AI Chat settings modal UI based on localStorage values
   aiChatEnabledCheckbox.checked = aiChatEnabled;
   aiChatIntervalInput.value = aiChatInterval;
-  // aiChatVoiceSelect will be populated when voices load
 
   aiChatSettingsBtn.addEventListener('click', () => {
     aiChatSettingsModal.style.display = 'block';
@@ -810,7 +799,6 @@
     }
   });
 
-  // Save AI Chat settings on change
   aiChatEnabledCheckbox.addEventListener('change', () => {
     aiChatEnabled = aiChatEnabledCheckbox.checked;
     localStorage.setItem('aiChatEnabled', aiChatEnabled);
@@ -818,7 +806,6 @@
   aiChatIntervalInput.addEventListener('change', () => {
     aiChatInterval = parseInt(aiChatIntervalInput.value) || 180;
     localStorage.setItem('aiChatInterval', aiChatInterval);
-    // Reset timer interval if needed
     clearInterval(aiChatTimer);
     aiChatTimer = setInterval(processAIChat, aiChatInterval * 1000);
   });
@@ -827,12 +814,10 @@
     localStorage.setItem('aiChatVoice', aiChatVoice);
   });
 
-  // Manual trigger button for AI Chat
   aiChatManualTriggerBtn.addEventListener('click', () => {
     processAIChat();
   });
 
-  // Process AI Chat by sending recent chat history to the LLM and queueing its response for TTS
   async function processAIChat() {
     if (!aiChatEnabled) return;
     if (!aiChatHistory.trim()) return;
@@ -850,26 +835,21 @@
       });
       const data = await response.json();
       if (data && data.TTS) {
-        // Use the custom TTS queue function with the selected AI Chat voice
         queueCustomTTSMessage(data.TTS, aiChatVoice, "AI");
       }
     } catch (error) {
       console.error('Error processing AI Chat:', error);
     }
-    // Clear the chat history after processing
     aiChatHistory = "";
   }
 
-  // Set up auto-run timer for AI Chat
   let aiChatTimer = setInterval(processAIChat, aiChatInterval * 1000);
 
-  // Expose a function to reload TTS-related settings without a page reload.
   window.reloadChatSettings = function() {
     loadTTSState();
     updateTTSUsersList();
   };
 
-  // Expose functions to be used in inline event handlers
   window.removeTTSUser = removeTTSUser;
   window.updateUserVoice = updateUserVoice;
 })();
