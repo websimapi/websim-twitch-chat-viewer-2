@@ -1,23 +1,11 @@
-(function() {
+document.addEventListener('DOMContentLoaded', () => {
   const connectButton = document.getElementById('connect-btn');
   const channelInput = document.getElementById('channel-input');
   const statusDiv = document.getElementById('status');
   const chatBox = document.getElementById('chat-box');
-
-  // Load bad words data and assign to a global variable.
-  window.badWordsData = [];
-  fetch('en.json')
-    .then(response => response.json())
-    .then(data => {
-      window.badWordsData = data;
-    })
-    .catch(error => console.error('Error loading bad words data:', error));
-
   let client = null;
 
-  // Updated addChatMessage with protection against undefined tags
   function addChatMessage(username, message, tags) {
-    tags = tags || {};
     const messageDiv = document.createElement('div');
     messageDiv.className = 'chat-message';
     const timestamp = document.createElement('span');
@@ -26,7 +14,7 @@
     messageDiv.appendChild(timestamp);
     const usernameSpan = document.createElement('span');
     usernameSpan.className = 'username';
-    usernameSpan.textContent = (tags['display-name'] || username || 'Anonymous');
+    usernameSpan.textContent = username;
     
     // Auto-add TTS user if not present.
     if (!window.ttsManager.ttsState.users.has(username.toLowerCase())) {
@@ -190,23 +178,22 @@
       connectButton.textContent = 'Connect';
     });
     client.on('message', (channel, tags, message, self) => {
-      // Ensure tags is defined
-      tags = tags || {};
+      const username = tags['display-name'] || 'Anonymous';
       window.aiChatManager.setChatHistory(message);
       if (window.getCustomCommand) {
         const customCmd = window.getCustomCommand(message.trim().toLowerCase());
         if (customCmd) {
-          addChatMessage(tags['display-name'] || 'Anonymous', message, tags);
+          addChatMessage(username, message, tags);
           if (customCmd.type === "tts") {
-            window.ttsManager.queueCustomTTSMessage(customCmd.message, customCmd.voice, tags['display-name'] || 'Anonymous');
+            window.ttsManager.queueCustomTTSMessage(customCmd.message, customCmd.voice, username);
           } else if (customCmd.type === "audio") {
-            playCustomAudio(customCmd.audioData);
+            window.playCustomAudio(customCmd.audioData);
           }
           return;
         }
       }
-      addChatMessage(tags['display-name'] || 'Anonymous', message, tags);
-      window.ttsManager.queueTTSMessage(message, tags['display-name'] || 'Anonymous');
+      addChatMessage(username, message, tags);
+      window.ttsManager.queueTTSMessage(message, username);
     });
   }
 
@@ -217,19 +204,17 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    connectButton.addEventListener('click', () => {
-      if (client && client.readyState() === 'OPEN') {
-        disconnectFromChat();
-      } else {
-        connectToChat();
-      }
-    });
-    channelInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        connectButton.click();
-      }
-    });
+  connectButton.addEventListener('click', () => {
+    if (client && client.readyState() === 'OPEN') {
+      disconnectFromChat();
+    } else {
+      connectToChat();
+    }
+  });
+  channelInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      connectButton.click();
+    }
   });
 
   window.chatClient = {
@@ -237,13 +222,4 @@
     disconnectFromChat,
     addChatMessage
   };
-
-  // Placeholder for custom audio playback (if needed)
-  window.playCustomAudio = function(audioData) {
-    if (Array.isArray(audioData)) {
-      audioData = audioData.join('');
-    }
-    const audio = new Audio(audioData);
-    audio.play().catch(error => console.error('Audio Playback Error:', error));
-  };
-})();
+});

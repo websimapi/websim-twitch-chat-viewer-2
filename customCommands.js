@@ -200,28 +200,33 @@
     populateCustomCommandsUI();
   }
 
-  document.getElementById('add-custom-command-btn').addEventListener('click', () => {
-    addNewCommand();
-  });
-
-  document.getElementById('save-custom-commands').addEventListener('click', () => {
-    saveCommands();
-    alert('Custom commands saved.');
-  });
-
-  const customModal = document.getElementById('custom-commands-modal');
-  customModal.addEventListener('click', (e) => {
-    if (e.target.closest('.modal-content')) return;
-    customModal.style.display = 'none';
-  });
-
-  window.speechSynthesis.onvoiceschanged = () => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const addCmdBtn = document.getElementById('add-custom-command-btn');
+    if (addCmdBtn) {
+      addCmdBtn.addEventListener('click', () => {
+        addNewCommand();
+      });
+    }
+    const saveCmdBtn = document.getElementById('save-custom-commands');
+    if (saveCmdBtn) {
+      saveCmdBtn.addEventListener('click', () => {
+        saveCommands();
+        alert('Custom commands saved.');
+      });
+    }
+    const customModal = document.getElementById('custom-commands-modal');
+    if (customModal) {
+      customModal.addEventListener('click', (e) => {
+        if (e.target.closest('.modal-content')) return;
+        customModal.style.display = 'none';
+      });
+    }
+    window.speechSynthesis.onvoiceschanged = () => {
+      populateCustomCommandsUI();
+    };
+    loadCommands();
     populateCustomCommandsUI();
-  };
-
-  loadCommands();
-  populateCustomCommandsUI();
-
-  window.refreshCustomCommandsUI = populateCustomCommandsUI;
-  window.loadCustomCommands = loadCommands;
+    window.refreshCustomCommandsUI = populateCustomCommandsUI;
+    window.loadCustomCommands = loadCommands;
+  });
 })();
