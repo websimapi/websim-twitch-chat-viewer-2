@@ -17,7 +17,6 @@
       }
     }
     if (!aiChatConfigs.length) {
-      // Create a default AI Chat agent if none is defined.
       const voices = window.speechSynthesis.getVoices();
       const defaultVoice = voices.length ? voices[0].name : '';
       aiChatConfigs = [{
@@ -53,7 +52,6 @@
       container.style.padding = '8px';
       container.style.marginBottom = '8px';
       
-      // Header with agent name and remove button.
       const headerDiv = document.createElement('div');
       headerDiv.style.display = 'flex';
       headerDiv.style.justifyContent = 'space-between';
@@ -75,14 +73,11 @@
       headerDiv.appendChild(removeBtn);
       container.appendChild(headerDiv);
       
-      // Agent Name Input
       const nameLabel = document.createElement('label');
       nameLabel.textContent = 'Agent Name:';
       const nameInput = document.createElement('input');
       nameInput.type = 'text';
-      nameInput.placeholder = 'Enter agent name';
       nameInput.value = ai.name;
-      nameInput.style.marginTop = '4px';
       nameInput.addEventListener('input', (e) => {
         ai.name = e.target.value;
         saveAIChatConfigs();
@@ -90,13 +85,11 @@
       nameLabel.appendChild(nameInput);
       container.appendChild(nameLabel);
 
-      // Context Instructions Textarea
       const contextLabel = document.createElement('label');
-      contextLabel.textContent = 'Agent Context (instructions for the AI):';
+      contextLabel.textContent = 'Context (instructions for the AI):';
       const contextTextarea = document.createElement('textarea');
       contextTextarea.style.width = '100%';
       contextTextarea.style.minHeight = '50px';
-      contextTextarea.placeholder = 'Enter context details for this AI (e.g., tone, style, specific instructions)';
       contextTextarea.value = ai.context;
       contextTextarea.addEventListener('input', (e) => {
         ai.context = e.target.value;
@@ -105,7 +98,6 @@
       contextLabel.appendChild(contextTextarea);
       container.appendChild(contextLabel);
 
-      // TTS Voice selection for the AI agent
       const voiceLabel = document.createElement('label');
       voiceLabel.textContent = 'TTS Voice:';
       const voiceSelect = document.createElement('select');
@@ -131,7 +123,6 @@
       }
       voiceLabel.appendChild(voiceSelect);
       container.appendChild(voiceLabel);
-      
       listDiv.appendChild(container);
     });
   }
@@ -162,7 +153,6 @@
   async function processAIChat(manualSelectedId) {
     if (!aiChatEnabled) return;
     if (!aiChatHistory.trim()) return;
-    // Feed up to 1000 characters of recent chat messages as context.
     const contextText = aiChatHistory.slice(-1000);
 
     let aiAgent;
@@ -173,7 +163,6 @@
     }
     if (!aiAgent) return;
 
-    // Construct the prompt including the AI agent context and recent messages.
     const promptText = `Agent Instructions: ${aiAgent.context || 'None'}\nRecent chat messages (max 1000 chars):\n${contextText}\nRespond with a JSON object in the format {"TTS":"<your response>"} to provide your commentary.`;
     try {
       const response = await fetch('/api/ai_completion', {
@@ -213,7 +202,7 @@
     const aiChatManualTriggerBtn = document.getElementById('ai-chat-manual-trigger');
     const addAIChatBtn = document.getElementById('add-ai-chat-btn');
 
-    if (aiChatSettingsBtn) {
+    if (aiChatSettingsBtn)
       aiChatSettingsBtn.addEventListener('click', () => {
         const modal = document.getElementById('ai-chat-settings-modal');
         modal.style.display = 'block';
@@ -225,14 +214,11 @@
         aiChatIntervalInput.value = aiChatInterval;
         aiChatAutoRunCheckbox.checked = aiChatAutoRun;
       });
-    }
 
-    if (closeAIChatSettingsBtn) {
+    if (closeAIChatSettingsBtn)
       closeAIChatSettingsBtn.addEventListener('click', () => {
-        const modal = document.getElementById('ai-chat-settings-modal');
-        modal.style.display = 'none';
+        document.getElementById('ai-chat-settings-modal').style.display = 'none';
       });
-    }
 
     aiChatEnabledCheckbox.addEventListener('change', () => {
       aiChatEnabled = aiChatEnabledCheckbox.checked;
@@ -257,7 +243,7 @@
       processAIChat(selectedId);
     });
 
-    if (addAIChatBtn) {
+    if (addAIChatBtn)
       addAIChatBtn.addEventListener('click', () => {
         const voices = window.speechSynthesis.getVoices();
         const defaultVoice = voices.length ? voices[0].name : '';
@@ -270,7 +256,6 @@
         aiChatConfigs.push(newAI);
         saveAIChatConfigs();
       });
-    }
 
     setAIChatTimer();
   });
