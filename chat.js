@@ -484,7 +484,7 @@
       const div = document.createElement('div');
       div.className = 'tts-user';
       const voiceSelectHTML = `
-        <select onchange="updateUserVoice('${username}', this.value)">
+        <select onchange="window.ttsManager.updateUserVoice('${username}', this.value)">
           ${voices.map(voice => 
             `<option value="${voice.name}" ${voice.name === voiceName ? 'selected' : ''}>
               ${voice.name} (${voice.lang})
@@ -493,12 +493,12 @@
         </select>
       `;
       const isMuted = mutedUsers.has(username);
-      const muteButton = `<button onclick="toggleMuteUser('${username}')" class="control-btn ${isMuted ? 'toggle-btn off' : 'toggle-btn'}">${isMuted ? 'Unmute' : 'Mute'}</button>`;
+      const muteButton = `<button onclick="window.ttsManager.toggleMuteUser('${username}')" class="control-btn ${isMuted ? 'toggle-btn off' : 'toggle-btn'}">${isMuted ? 'Unmute' : 'Mute'}</button>`;
       div.innerHTML = `
         <span>${username}</span>
         ${voiceSelectHTML}
         ${muteButton}
-        <button onclick="removeTTSUser('${username}')">×</button>
+        <button onclick="window.ttsManager.removeTTSUser('${username}')">×</button>
       `;
       ttsUsersList.appendChild(div);
     });
@@ -659,7 +659,9 @@
       connectButton.textContent = 'Connect';
     });
     client.on('message', (channel, tags, message, self) => {
-      const username = tags['display-name'] || 'Anonymous';
+      // Guard against undefined tags
+      tags = tags || {};
+      const username = (tags['display-name'] || 'Anonymous');
       aiChatHistory += message + "\n";
       if (aiChatHistory.length > 1000) {
         aiChatHistory = aiChatHistory.slice(-1000);
@@ -689,7 +691,9 @@
     }
   }
 
+  // Updated addChatMessage (guarding against tags undefined)
   function addChatMessage(username, message, tags) {
+    tags = tags || {};
     const messageDiv = document.createElement('div');
     messageDiv.className = 'chat-message';
     const timestamp = document.createElement('span');
@@ -698,7 +702,7 @@
     messageDiv.appendChild(timestamp);
     const usernameSpan = document.createElement('span');
     usernameSpan.className = 'username';
-    usernameSpan.textContent = username;
+    usernameSpan.textContent = (tags['display-name'] || username || 'Anonymous');
     
     if (!ttsState.users.has(username.toLowerCase())) {
       if (autoAddUserEnabled) {

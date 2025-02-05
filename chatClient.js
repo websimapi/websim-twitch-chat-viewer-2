@@ -15,7 +15,9 @@
 
   let client = null;
 
+  // Updated addChatMessage with protection against undefined tags
   function addChatMessage(username, message, tags) {
+    tags = tags || {};
     const messageDiv = document.createElement('div');
     messageDiv.className = 'chat-message';
     const timestamp = document.createElement('span');
@@ -24,7 +26,7 @@
     messageDiv.appendChild(timestamp);
     const usernameSpan = document.createElement('span');
     usernameSpan.className = 'username';
-    usernameSpan.textContent = username;
+    usernameSpan.textContent = (tags['display-name'] || username || 'Anonymous');
     
     // Auto-add TTS user if not present.
     if (!window.ttsManager.ttsState.users.has(username.toLowerCase())) {
@@ -188,22 +190,23 @@
       connectButton.textContent = 'Connect';
     });
     client.on('message', (channel, tags, message, self) => {
-      const username = tags['display-name'] || 'Anonymous';
+      // Ensure tags is defined
+      tags = tags || {};
       window.aiChatManager.setChatHistory(message);
       if (window.getCustomCommand) {
         const customCmd = window.getCustomCommand(message.trim().toLowerCase());
         if (customCmd) {
-          addChatMessage(username, message, tags);
+          addChatMessage(tags['display-name'] || 'Anonymous', message, tags);
           if (customCmd.type === "tts") {
-            window.ttsManager.queueCustomTTSMessage(customCmd.message, customCmd.voice, username);
+            window.ttsManager.queueCustomTTSMessage(customCmd.message, customCmd.voice, tags['display-name'] || 'Anonymous');
           } else if (customCmd.type === "audio") {
             playCustomAudio(customCmd.audioData);
           }
           return;
         }
       }
-      addChatMessage(username, message, tags);
-      window.ttsManager.queueTTSMessage(message, username);
+      addChatMessage(tags['display-name'] || 'Anonymous', message, tags);
+      window.ttsManager.queueTTSMessage(message, tags['display-name'] || 'Anonymous');
     });
   }
 
