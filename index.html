@@ -258,53 +258,6 @@
       text-align: center;
       padding: 10px;
     }
-    .queue-section {
-      margin-top: 20px;
-      padding-top: 20px;
-      border-top: 1px solid #e0e0e0;
-    }
-    .current-section {
-      margin-bottom: 15px;
-    }
-    .current-display {
-      background: white;
-      border: 1px solid #e0e0e0;
-      border-radius: 6px;
-      padding: 10px;
-      margin-bottom: 15px;
-    }
-    .current-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px;
-      background: #f8f9fa;
-      border-radius: 4px;
-    }
-    .current-icon {
-      color: #6441A4;
-      font-size: 1.2em;
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.5; }
-      100% { opacity: 1; }
-    }
-    .current-text {
-      flex: 1;
-      color: #333;
-    }
-    .current-username {
-      color: #6441A4;
-      font-weight: bold;
-    }
-    .empty-current {
-      color: #666;
-      font-style: italic;
-      text-align: center;
-      padding: 10px;
-    }
     .queue-container h5,
     .current-section h5 {
       margin: 0 0 8px 0;
@@ -548,7 +501,10 @@
     <div id="chat-box"></div>
   </div>
   <script src="tmi.js"></script>
-  <script src="chat.js"></script>
+  <script src="chatUtils.js"></script>
+  <script src="ttsManager.js"></script>
+  <script src="aiChat.js"></script>
+  <script src="chatClient.js"></script>
   <script src="customCommands.js"></script>
   <script src="exportImport.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
